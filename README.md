@@ -54,6 +54,50 @@ Retention falls monotonically with two-qubit gate count (0.889, 0.786, 0.784,
 adds roughly 20 ECR gates after transpilation, and errors compound
 multiplicatively across them.
 
+### On real hardware
+
+Submitted to `ibm_kingston` (156-qubit Heron r2) via Qiskit Runtime, k=2, 4096 shots.
+
+| Run | P(success) | Retention | Transpiled depth | 2q gates |
+|---|---:|---:|---:|---:|
+| Ideal simulator | 0.9415 | — | 10 | 0 |
+| `fake_sherbrooke` model | 0.7400 | 0.786 | 178 | 37 |
+| **`ibm_kingston` (hardware)** | **0.8335** | **0.885** | 134 | 37 |
+
+The real device outperformed the noise model by 9 percentage points. Two
+contributing factors, both visible in the table:
+
+- **Generation.** `fake_sherbrooke` is a calibration snapshot of a 127-qubit
+  Eagle processor; Kingston is Heron r2, with better two-qubit gate fidelity.
+  An Eagle-derived noise model is systematically pessimistic for a Heron
+  device, so the gap is not calibration drift but a generational difference.
+- **Depth.** Both transpilations produced the same 37 two-qubit gates, but
+  Kingston's came out at depth 134 against Sherbrooke's 178 — its coupling map
+  and tunable couplers allow more gates to run in parallel. Less idle time
+  means less decoherence for the same gate count.
+
+The practical implication: picking a `fake_*` backend is a modelling decision,
+not a detail. Matching the generation of the intended target matters.
+
+### Error structure
+
+Wrong outcomes are not uniformly distributed. Grouping the 682 incorrect shots
+by Hamming distance from the target `101`:
+
+| Distance from target | Outcomes | Mean count |
+|---:|---|---:|
+| 1 | `001`=150, `111`=121, `100`=111 | 127 |
+| 2 | `011`=85, `110`=85, `000`=68 | 79 |
+| 3 | `010`=62 | 62 |
+
+Counts fall monotonically with Hamming distance, which is the expected
+signature of independent per-qubit errors: a single bit flip is likelier than
+two, and two likelier than three. For comparison, the ideal simulation spreads
+its ~0.8% error mass uniformly, about 32 counts per wrong state.
+
+This is one run, so the ordering within a distance class should not be
+over-read — but the between-class separation is well outside shot noise.
+
 ### Why the abstract circuit is misleading
 
 The logical circuit for k=2 has depth 10. Transpiled to Sherbrooke's native
@@ -95,8 +139,13 @@ of the circuit is unchanged; only the condition differs.
   vary across seeds, and no averaging was done.
 - No error mitigation applied. Twirling or ZNE would narrow the ideal-noisy gap
   and are the obvious next step.
-- Hardware results pending — `run_on_hardware.py` submits the same circuits to
-  a real device; `results/hardware_results.json` is not yet populated.
+- Hardware figures are a single run of a single circuit (k=2) on one backend.
+  No repeats, no error bars, and no sweep across iteration counts on hardware —
+  the k=1/3/6 comparison remains simulation-only.
+- The noise model and the hardware are different processor generations (Eagle
+  vs Heron r2), which limits how directly the two columns can be compared.
+- `results/hardware_results.json` is produced locally by `run_on_hardware.py`
+  and is not committed; rerun it to regenerate.
 
 ## Reproducing
 
@@ -111,4 +160,5 @@ IBM_QUANTUM_TOKEN=... python run_on_hardware.py   # real device, optional
 - `run_on_hardware.py` — submission to IBM Quantum
 - `results/results.json` — full output including raw counts
 
-Qiskit 2.6.3, qiskit-aer 0.18.4. Seeded for reproducibility (`SEED = 1234`).
+Qiskit 2.6.3, qiskit-aer 0.18.4. Simulation is seeded for reproducibility
+(`SEED = 1234`); hardware results are not reproducible by nature.
