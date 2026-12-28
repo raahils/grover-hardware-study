@@ -1,0 +1,132 @@
+{
+  "configuration": {
+    "n_qubits": 3,
+    "marked_state": "101",
+    "search_space": 8,
+    "optimal_iterations": 2,
+    "shots": 8192,
+    "noise_source": "fake_sherbrooke"
+  },
+  "iteration_sweep": [
+    {
+      "iterations": 0,
+      "amplitude": 0.3536,
+      "probability": 0.125,
+      "analytic": 0.125
+    },
+    {
+      "iterations": 1,
+      "amplitude": -0.8839,
+      "probability": 0.7812,
+      "analytic": 0.7813
+    },
+    {
+      "iterations": 2,
+      "amplitude": 0.9723,
+      "probability": 0.9453,
+      "analytic": 0.9453
+    },
+    {
+      "iterations": 3,
+      "amplitude": -0.5745,
+      "probability": 0.3301,
+      "analytic": 0.3301
+    },
+    {
+      "iterations": 4,
+      "amplitude": -0.1105,
+      "probability": 0.0122,
+      "analytic": 0.0122
+    },
+    {
+      "iterations": 5,
+      "amplitude": 0.7403,
+      "probability": 0.548,
+      "analytic": 0.548
+    },
+    {
+      "iterations": 6,
+      "amplitude": -0.9999,
+      "probability": 0.9998,
+      "analytic": 0.9998
+    }
+  ],
+  "runs": [
+    {
+      "label": "ideal simulator",
+      "success_probability": 0.9415,
+      "transpiled_depth": 10,
+      "two_qubit_gates": 0,
+      "counts": {
+        "101": 7713,
+        "010": 76,
+        "110": 74,
+        "000": 71,
+        "011": 69,
+        "111": 67,
+        "001": 61,
+        "100": 61
+      }
+    },
+    {
+      "label": "noise model (fake_sherbrooke)",
+      "success_probability": 0.74,
+      "transpiled_depth": 178,
+      "two_qubit_gates": 37,
+      "counts": {
+        "101": 6062,
+        "111": 391,
+        "001": 369,
+        "100": 337,
+        "011": 285,
+        "000": 277,
+        "110": 255,
+        "010": 216
+      }
+    }
+  ],
+  "depth_sweep": [
+    {
+      "iterations": 1,
+      "ideal": 0.7772,
+      "noisy": 0.691,
+      "noise_penalty": 0.0862,
+      "retention": 0.8891,
+      "transpiled_depth": 84,
+      "two_qubit_gates": 17
+    },
+    {
+      "iterations": 2,
+      "ideal": 0.9415,
+      "noisy": 0.74,
+      "noise_penalty": 0.2015,
+      "retention": 0.7859,
+      "transpiled_depth": 178,
+      "two_qubit_gates": 37
+    },
+    {
+      "iterations": 3,
+      "ideal": 0.3331,
+      "noisy": 0.2612,
+      "noise_penalty": 0.0719,
+      "retention": 0.7842,
+      "transpiled_depth": 272,
+      "two_qubit_gates": 57
+    },
+    {
+      "iterations": 6,
+      "ideal": 0.9999,
+      "noisy": 0.476,
+      "noise_penalty": 0.5239,
+      "retention": 0.476,
+      "transpiled_depth": 554,
+      "two_qubit_gates": 117
+    }
+  ],
+  "baselines": {
+    "random_guess": 0.125,
+    "analytic_optimum": 0.9453,
+    "classical_queries_worst_case": 7,
+    "grover_oracle_queries": 2
+  }
+}
